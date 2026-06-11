@@ -1,0 +1,12 @@
+== RIGEL capability probe (-std=metal4.0) on Apple M4 Max ==
+__METAL_VERSION__ = 400
+PASS  trivial
+PASS  mpp_matmul2d_hhf
+PASS  fmt_int4b_format
+PASS  fmt_uint4b_format
+FAIL  fmt_int2b_format  -- error: unknown type name 'int2b_format'
+FAIL  fmt_metal_fp8_e4m3_format  -- error: unknown type name 'metal_fp8_e4m3_format'
+FAIL  fmt_metal_fp8_e5m2_format  -- error: unknown type name 'metal_fp8_e5m2_format'
+FAIL  fmt_metal_fp4_e2m1_format  -- error: unknown type name 'metal_fp4_e2m1_format'
+FAIL  fmt_metal_fp8_ue8m0_format  -- error: unknown type name 'metal_fp8_ue8m0_format'
+== 4 pass / 5 fail ==

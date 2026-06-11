@@ -1,0 +1,41 @@
+RIGEL run: phase0-fp8-matmul-001
+Purpose: fp8 (e4m3) matmul2d on M4 Max — capability + correctness + accumulator-width signal (H-2).
+Track: A (fp8/fp4 RQ2 wave). Class: capability/correctness. NOT throughput (H-4 verdict deferred to R>=30 harness + G3).
+Date: 2026-06-09
+
+== Provenance ==
+code_sha=f626edac77a52ddaaf5c1711d2ab0bd3eafac47f
+device=Apple M4 Max, 40 GPU cores, 64 GB
+os_ProductName:		macOS
+os_ProductVersion:		27.0
+os_BuildVersion:		26A5353q
+compile_xcode=Xcode 27.0 Build version 27A5194q 
+metallib_std=metal4.1 (__METAL_VERSION__ 410)
+kernel_src_sha256=ecbf0a9225b58d5c095ea7ec660d1a26083fe074452da546027d9f3a04aa1412
+host_src_sha256=77ac4ad01c976019c8b08ab0715153c0a884f01868cdd61f79db6d9d3c671c2a
+plot_src_sha256=414a8c74cb6a41b214c42c87369c7b47de08200f9d9e7ecd0e0f78a9e822f184
+
+== Reproduce ==
+DEVELOPER_DIR=/Users/murai-labs/Downloads/Xcode-beta.app/Contents/Developer xcrun metal -std=metal4.1 -c kernels/probes/fp8_matmul.metal -o build/fp8_matmul.air && xcrun metallib build/fp8_matmul.air -o build/fp8_matmul.metallib
+clang++ -std=c++17 -fobjc-arc -O2 -framework Metal -framework Foundation harness/probe/fp8_matmul.mm -o build/fp8_matmul
+./build/fp8_matmul build/fp8_matmul.metallib runs/phase0-fp8-matmul-001/accumulator.csv
+analysis/.venv/bin/python -m rigel_analysis.plot_fp8_matmul runs/phase0-fp8-matmul-001
+
+== Findings ==
+1. CAPABILITY (RQ2): fp8 e4m3 x e4m3 -> float matmul2d DISPATCHES and RUNS on M4 Max @128^3,
+   checksum PASS vs float64 (inputs packed on-GPU then decoded via the verified OCP decode).
+2. HIDDEN LAYOUT (C-007): fp8 host-bound tensor_inline requires the inner stride aligned to 128
+   BYTES. fp8 is 1 byte/elem -> inner (contracted) dim must be a multiple of 128; at 64 the
+   constructor is rejected (__is_implied_stride_aligned_v<device fp8, extents, 128> unsatisfied).
+   half (2B) needs mult of 64 (why the half probe worked at K=64); float (4B) mult of 32; fp4 (0.5B)
+   mult of 256. ALSO: the fp8 tensor_inline data_handle_type is 'device uchar*', NOT
+   'device metal_fp8_e4m3_format*'. Neither fact is in the v4.1 PDF.
+3. HIDDEN ACCUMULATOR (H-2): on a stress cell (A row = [448, 0.0625 x127], B = 1; true = 455.9375),
+   a sequential fp16 accumulator would post 1.74% rel err (collapse toward 448). The GPU returns
+   bit-exact 455.9375 (rel err 0; 455.9375 is NOT fp16-representable as a final value). => the fp8
+   matmul2d path accumulates in >= float32 precision on M4 Max. CAVEAT: matmul2d reduction order is
+   unknown; fp16-sequential is one hypothesis. The bit-exact recovery of all 127 small terms is the
+   primary evidence; a wider stress sweep (varying K, magnitudes) belongs in the G2/G3 harness.
+
+== Figures ==
+fp8_matmul_accumulator.png  stress-cell recovered value: GPU == true (fp64); fp16-sequential falls ~1.7% short

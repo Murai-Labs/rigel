@@ -1,0 +1,9 @@
+# RIGEL dispatch smoke — phase0-capability-001 (runs? column), 2026-06-09
+# build: clang++ -std=c++17 -fobjc-arc -O2 -framework Metal -framework Foundation harness/probe/matmul2d_dispatch.mm
+# kernel: kernels/probes/matmul2d_dispatch.metal -> build/*.metallib (xcrun metal -std=metal4.0 + metallib)
+
+device=Apple M4 Max
+shape=64x64x64 dtype=half*half->float scope=execution_simdgroups<1> threadsPerTG=32
+checksum_sum_gpu=15724.598289 max_abs_err=7.15256e-07 max_rel_err=1.80644e-07 tol=0.1
+gpu_time_ms=0.0291
+CHECKSUM=PASS

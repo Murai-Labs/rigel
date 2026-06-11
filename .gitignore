@@ -1,0 +1,13 @@
+# build artifacts
+build/
+*.air
+*.metallib
+*.pdf
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+analysis/.venv/
+__pycache__/
+*.pyc

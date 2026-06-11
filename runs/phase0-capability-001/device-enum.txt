@@ -1,0 +1,7 @@
+name=Apple M4 Max
+registryID=4294968427
+unifiedMemory=1
+recommendedMaxWorkingSetGB=51.8
+maxThreadsPerThreadgroup=1024
+maxThreadgroupMemoryKB=32.0
+topGPUFamily=Apple9

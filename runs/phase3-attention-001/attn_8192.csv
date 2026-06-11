@@ -1,0 +1,6 @@
+variant,S,median_ms,max_rel_err,checksum
+flash_splitk,8192,22.1791,7.25e-05,PASS
+flash_mma,8192,30.9981,7.51e-05,PASS
+flash_fused,8192,20.2286,1.71e-05,PASS
+decomposed_attn,8192,4.5460,9.67e-06,PASS
+gemms_only,8192,1.7265,0,PASS

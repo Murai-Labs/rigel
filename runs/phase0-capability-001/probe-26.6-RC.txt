@@ -1,0 +1,32 @@
+# RIGEL Phase 0 re-probe under Xcode 26.6 RC (build 17F109) — 2026-06-09
+# Non-invasive: DEVELOPER_DIR override; system default Xcode (26.5) untouched.
+
+== RIGEL capability probe on Apple M4 Max ==
+DEVELOPER_DIR = /Users/murai-labs/Downloads/Xcode.app/Contents/Developer
+metal         = Apple metal version 32023.883 (metalfe-32023.883)
+std (chosen)  = metal4.0
+__METAL_VERSION__ = 400
+std_metal4_1_accepted = no
+
+PASS  trivial
+PASS  mpp_matmul2d_hhf
+PASS  fmt_int4b_format
+PASS  fmt_uint4b_format
+FAIL  fmt_int2b_format  -- error: unknown type name 'int2b_format'
+FAIL  fmt_metal_fp8_e4m3_format  -- error: unknown type name 'metal_fp8_e4m3_format'
+FAIL  fmt_metal_fp8_e5m2_format  -- error: unknown type name 'metal_fp8_e5m2_format'
+FAIL  fmt_metal_fp4_e2m1_format  -- error: unknown type name 'metal_fp4_e2m1_format'
+FAIL  fmt_metal_fp8_ue8m0_format  -- error: unknown type name 'metal_fp8_ue8m0_format'
+FAIL  mxfp4_tensor_alias  -- error: use of undeclared identifier 'metal_fp4_e2m1_format'
+FAIL  mpp_matmul2d_fp8  -- error: unknown type name 'metal_fp8_e4m3_format'
+
+== 4 pass / 7 fail ==
+SUMMARY std=metal4.0 metal_version=400 pass=4 fail=7
+
+## Triangulating diagnostics (all confirm Metal 4.0, not 4.1):
+- 26.6 Xcode build: 17F109; bundled SDK: MacOSX26.5 (no 26.6 SDK)
+- Metal Toolchain: 17F109 (cryptex v17.6.109), metal frontend 32023.883 (== 26.5's 17F42 build)
+- metal_packed_numeric formats: int4b_format, uint4b_format ONLY (0 fp8/fp4)
+- MTLLanguageVersion enum max: MTLLanguageVersion4_0 (no 4_1 case in the API)
+- MTLTensorDataType: Int4/UInt4 (macos 26.4) only; no fp8/fp4
+- -std=metal4.1: REJECTED; __METAL_VERSION__ = 400

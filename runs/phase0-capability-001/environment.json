@@ -1,0 +1,35 @@
+{
+  "record_type": "phase0-capability-environment",
+  "run_id": "phase0-capability-001",
+  "task": "G1.001",
+  "date": "2026-06-09",
+  "device_under_test": "Apple M4 Max",
+  "macos": { "product_version": "26.5.1", "build": "25F80" },
+  "xcode": {
+    "version": "26.5",
+    "build": "17F42",
+    "developer_dir": "/Applications/Xcode.app/Contents/Developer"
+  },
+  "swift": {
+    "apple_swift_version": "6.3.2",
+    "swiftlang": "swiftlang-6.3.2.1.108",
+    "clang": "clang-2100.1.1.101",
+    "target": "arm64-apple-macosx26.0"
+  },
+  "metal_compiler_path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/metal",
+  "metal_toolchain_component": "installed-in-session (Metal Toolchain 17F42, 687.9 MB)",
+  "metal_toolchain_install_cmd": "xcodebuild -downloadComponent MetalToolchain",
+  "metal_compiler_version": "Apple metal version 32023.883 (metalfe-32023.883)",
+  "msl_language_version": 400,
+  "msl_max_std_accepted": "metal4.0",
+  "std_metal4_1_accepted": false,
+  "toolchain_floor": {
+    "macos_26_4_plus": true,
+    "xcode_26_1_plus": true,
+    "metal_toolchain_present": true,
+    "metal4_template_compiles": true,
+    "metal_4_1_language_available": false
+  },
+  "headline_finding": "This toolchain is Metal 4.0 (__METAL_VERSION__ == 400). -std=metal4.1 is REJECTED (max is metal4.0). The Metal 4.1 low-precision float formats (fp8_e4m3/e5m2, fp4_e2m1, ue8m0), int2b, and tensor_blockwise/MXFP4 are ABSENT. This CONTRADICTS spec section 1.1 ('4.1 low-precision formats present in shipped headers') on this machine as of 2026-06-09.",
+  "notes": "Toolchain floor met except the optional Metal Toolchain component, absent at first probe ('cannot execute tool metal due to missing Metal Toolchain') — exactly the spec section 5.0 caveat. Installed in-session. metal4 template + MPP matmul2d (half x half -> float) compile under -std=metal4.0. See feature-probe.csv and truth-table.md."
+}

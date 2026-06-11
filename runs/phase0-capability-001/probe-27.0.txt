@@ -1,0 +1,35 @@
+# RIGEL Phase 0 re-probe under Xcode 27 beta (build 27A5194q) — 2026-06-09
+# Xcode 27 launched ~2026-06-08 (WWDC). Probed non-invasively via DEVELOPER_DIR; default 26.5 untouched.
+
+== RIGEL capability probe on Apple M4 Max ==
+DEVELOPER_DIR = /Users/murai-labs/Downloads/Xcode-beta.app/Contents/Developer
+metal         = Apple metal version 32023.917 (metalfe-32023.917)
+std (chosen)  = metal4.1
+__METAL_VERSION__ = 410
+std_metal4_1_accepted = yes
+
+PASS  trivial
+PASS  mpp_matmul2d_hhf
+PASS  fmt_int4b_format
+PASS  fmt_uint4b_format
+PASS  fmt_int2b_format
+PASS  fmt_metal_fp8_e4m3_format
+PASS  fmt_metal_fp8_e5m2_format
+PASS  fmt_metal_fp4_e2m1_format
+PASS  fmt_metal_fp8_ue8m0_format
+PASS  mxfp4_tensor_alias
+PASS  mpp_matmul2d_fp8
+
+== 11 pass / 0 fail ==
+SUMMARY std=metal4.1 metal_version=410 pass=11 fail=0
+
+## COMPILE-TIME (Xcode 27 toolchain): Metal 4.1 FULLY PRESENT on M4 Max
+- -std=metal4.1 accepted; __METAL_VERSION__=410; metal frontend 32023.917 (newer than 26.x's 32023.883)
+- SDK = MacOSX27.0; MTLLanguageVersion enum now includes MTLLanguageVersion4_1
+- MTLTensorDataType adds Float8E4M3=142, Float8E5M2=141, Float8UE8M0=145, Float4E2M1=148 (all API_AVAILABLE macos 27.0)
+- all 11 probes PASS incl. fp8/fp4/ue8m0/int2b types, MXFP4 tensor_blockwise alias, fp8xfp8->float matmul2d
+
+## RUNTIME (this Mac, macOS 26.5.1): Metal 4.1 binaries DO NOT LOAD
+- 'This library is using language version 4.1 which is not supported on this OS.'
+- => running fp8/fp4 (RQ2/H-2/H-4/H-7) requires upgrading the OS to macOS 27.0.
+- => fp8/fp4 ACCELERATION additionally M5-gated (Apple What's-New); on M4+macOS27 it would be EMULATED (= H-4 measurable).

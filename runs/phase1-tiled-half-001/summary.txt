@@ -1,0 +1,17 @@
+RIGEL run: phase1-tiled-half-001 — real tiled multi-TG matmul2d throughput (half*half->float, nt layout)
+Date: 2026-06-09  Device: Apple M4 Max 40-core, macOS 27.0 (26A5353q)
+Layout: nt (B pre-transposed to N×K), contiguous-tile (C-010 sidestep, no MTL4). 64x64 tile, 4 simdgroups.
+Class: device throughput (real tiling). A 'faster' claim still needs G3 baselines + locked epsilon.
+
+--- D=512 ---
+checksum=PASS max_rel_err=0 (ref_max=96.5)
+reps=100 warmups=20  median_gpu_ms=0.0599  median_gflops=4486.4  IQR_gflops=65.5  (p25=4449.2 p75=4514.7)
+--- D=1024 ---
+checksum=PASS max_rel_err=0 (ref_max=192.6)
+reps=100 warmups=20  median_gpu_ms=0.1701  median_gflops=12623.0  IQR_gflops=2094.5  (p25=10565.7 p75=12660.2)
+--- D=2048 ---
+checksum=PASS max_rel_err=0 (ref_max=384.5)
+reps=100 warmups=20  median_gpu_ms=1.1609  median_gflops=14799.1  IQR_gflops=25.0  (p25=14784.7 p75=14809.7)
+
+Observation: D=1024 shows BIMODAL run-to-run GFLOP/s (wide IQR) — likely clock-state/thermal or a
+size-specific scheduling boundary; D=512 (cache-resident) and D=2048 (steady-state) are tight.

@@ -1,0 +1,5 @@
+condition,gpu_W,ane_W
+idle,0.269,0.000
+MPP matmul2d,47.612,0.000
+CoreML LLM (cpuAndNE),0.393,0.000
+CoreML vision,0.255,0.000

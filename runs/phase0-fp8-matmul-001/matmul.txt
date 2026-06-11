@@ -1,0 +1,10 @@
+device=Apple M4 Max  op=e4m3*e4m3->float matmul2d  scope=execution_simdgroups<1>
+[benign] op=matmul2d dtype=e4m3*e4m3->float shape=128x128x128 ref_max=49.2500
+[benign] gpu_max_rel_err=0   fp16_sequential_would_give_rel_err=0   tol=0.001
+[benign] gpu_time_ms=0.3868 (LIVENESS only — NOT throughput)   CHECKSUM=PASS
+[accum-stress] op=matmul2d dtype=e4m3*e4m3->float shape=128x128x128 ref_max=455.9375
+[accum-stress] gpu_max_rel_err=0   fp16_sequential_would_give_rel_err=0.0174   tol=0.001
+[accum-stress] gpu_time_ms=0.3355 (LIVENESS only — NOT throughput)   CHECKSUM=PASS
+== H-2 accumulator read (stress cell) ==
+gpu_rel_err=0 vs fp16_sequential_prediction=0.0174 -> GPU accumulates WIDER than sequential-fp16 (consistent with >=float accumulation)
+NOTE: matmul2d reduction order is unknown; fp16_sequential is one hypothesis, not a proof.

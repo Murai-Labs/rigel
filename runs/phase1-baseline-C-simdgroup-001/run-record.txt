@@ -1,0 +1,8 @@
+RIGEL run: phase1-baseline-C-simdgroup-001 — cheap baseline C (legacy simdgroup_matrix 8x8, §6.8)
+Date 2026-06-09; Apple M4 Max, macOS 27.0; half*half->float, nn, 1 simdgroup/TG 32x32 tile, R=100 W=20, bit-exact.
+median GFLOP/s: 512=4286  1024=11020  2048=12255
+vs MPP fp16 (D): 4485 / 12623 / 14799 -> MPP/simdgroup = 1.046x / 1.145x / 1.208x.
+H-6: MPP wins at ALL sizes (simdgroup never wins) -> §6.8 'abandon simdgroup_matrix' is VALIDATED
+directionally, BUT the margin is modest (ties within ~5% at 512; <=1.21x at 2048). The deprecated
+path stays within ~20% on M4. H-1 signal: MPP ~= simdgroup -> consistent with NO separate matrix datapath.
+Reproduce: ./build/baseline_gemm build/baselines.metallib mm_simdgroup simdgroup-matrix <D> 100 20 cells_<D>.csv

@@ -1,0 +1,27 @@
+RIGEL run: phase3-coop-gemm-001 — RQ4(b): cooperative_tensor destination vs host-bound, fused vs decomposed.
+Date: 2026-06-10  Device: Apple M4 Max, macOS 27.0, Xcode 27 -std=metal4.1. nt layout, 64x64 tile, 4 simdgroups.
+Variants (all checksum bit-exact): coop (op.run->cooperative_tensor->store), inline (host-bound device dest =
+mm_tiled_half), fused_coop_bias (coop + bias added in-register via the H-3 layout, 1 dispatch),
+decomposed_gemm+bias (inline GEMM then a separate bias_add kernel reading+writing device C, 2 dispatches).
+
+Median over R=100-200 (back-to-back within a size; cross-size absolute TFLOP/s is clock-state dependent):
+  D       coop/inline     fused vs decomposed
+  512     0.997 (tie)     fused +16.5% faster
+  1024    1.001 (tie)     fused +7.5% faster
+  2048    1.000 (tie)     fused +2.7% faster
+
+FINDINGS:
+1. PURE GEMM: cooperative_tensor destination == host-bound/inline (coop/inline ~ 1.00 at all sizes).
+   Routing a bare GEMM through a cooperative_tensor gives NO throughput benefit (and no penalty) -- the
+   single matmul2d call with internal K-loop already keeps results in registers, so there is no device
+   round-trip to "skip". (Caveat: D=512 is cache-resident and D=1024 is BIMODAL ~6.4 vs ~12.6 TFLOP/s,
+   the H-5 cliff -- coop/inline ties were confirmed by back-to-back same-clock-state runs.)
+2. FUSED EPILOGUE: fusing the bias via a cooperative_tensor destination BEATS the decomposed
+   GEMM-then-separate-bias path by +2.7% (2048) to +16.5% (512). The win is the saved device
+   write->read->write round-trip on C (O(n^2) bandwidth) and is LARGEST for small/cache-resident
+   matrices, shrinking as O(n^3) GEMM compute dominates. THIS is where cooperative_tensor earns its keep.
+
+CONCLUSION (RQ4b): cooperative_tensor is a FUSION primitive, not a faster-GEMM primitive. Use it to fuse
+epilogues (bias/activation/reduction); for a bare GEMM the host-bound path is equivalent.
+Figure: rq4b_coop_vs_hostbound.png. Reproduce:
+  ./build/matmul2d_coop build/matmul2d_coop.metallib build/matmul2d_tiled.metallib <D> 100 20 <csv>

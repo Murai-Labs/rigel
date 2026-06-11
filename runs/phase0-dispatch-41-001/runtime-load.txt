@@ -1,0 +1,37 @@
+RIGEL run: phase0-dispatch-41-001
+Purpose: Metal 4.1 RUNTIME load+run gate on macOS 27.0 (the gate that FAILED on macOS 26.5).
+Date: 2026-06-09
+Class: capability/runtime (NOT a throughput result — single-simdgroup dispatch time is not citable as throughput).
+
+== Provenance ==
+code_sha=77d3438af5c72d1e5c4df3e48738188a5aa64b07  (working tree clean at run time: 1 dirty)
+device=Apple M4 Max, 40 GPU cores, 64 GB
+os_ProductName:		macOS
+os_ProductVersion:		27.0
+os_BuildVersion:		26A5353q
+xcode_runtime_default=Xcode 26.5 Build version 17F42 
+xcode_compile_beta=Xcode 27.0 Build version 27A5194q 
+metal_compiler=Apple metal version 32023.917 (metalfe-32023.917)
+metallib_std=metal4.1   metal_version_macro=410
+metallib_sha256=e7dd6a556d6af6ae68f4da846f3b83b29dfc490b3c04d609244f087488de9f8f
+kernel_src_sha256=ae2dc2aadbe40f8b5a82886f0e8d5fd34e13ff39b284be3ee14afc23bcac6aa6
+host_src_sha256=892ec88a68684e7ff3fcf2a1bc9393164600fb490499adb2e78ebc31c5609a60
+host_bin_sha256=aaa905292c3e76c037b97241d161dcd9aa22172da6f069bf5430c6aae971b300  (host built under Xcode 26.5 / macOS 26.5)
+
+== Reproduce ==
+DEVELOPER_DIR=/Users/murai-labs/Downloads/Xcode-beta.app/Contents/Developer xcrun metal -std=metal4.1 -c kernels/probes/matmul2d_dispatch.metal -o /tmp/m41.air
+DEVELOPER_DIR=/Users/murai-labs/Downloads/Xcode-beta.app/Contents/Developer xcrun metallib /tmp/m41.air -o /tmp/m41.metallib
+./build/matmul2d_dispatch /tmp/m41.metallib
+
+== Result (stdout of host) ==
+device=Apple M4 Max
+shape=64x64x64 dtype=half*half->float scope=execution_simdgroups<1> threadsPerTG=32
+checksum_sum_gpu=15724.598289 max_abs_err=7.15256e-07 max_rel_err=1.80644e-07 tol=0.1
+gpu_time_ms=0.0425
+CHECKSUM=PASS
+
+== Verdict ==
+LOADED=yes  (on macOS 26.5 this same metallib FAILED: 'library is using language version 4.1 which is not supported on this OS')
+CHECKSUM=PASS  -> the macOS 27.0 Metal runtime accepts and executes a 410 metallib on M4 Max.
+NOTE: this confirms the OS-gate side of the version gate. fp8/fp4 HARDWARE acceleration remains M5-gated;
+      on M4 the 4.1 low-precision rows are expected EMULATED (H-4), to be MEASURED in the fp8 RQ2 wave.

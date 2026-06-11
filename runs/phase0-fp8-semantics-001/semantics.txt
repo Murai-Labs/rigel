@@ -1,0 +1,18 @@
+device=Apple M4 Max
+== fp8 representable set (256 patterns) vs OCP reference ==
+e4m3: max_finite=448  divergences_from_OCP=0/256
+e5m2: max_finite=57344  divergences_from_OCP=0/256
+== H-7 saturation (pack -> unpack) ==
+input             e4m3[sat]     e5m2[none]      e5m2[sat]
+0.5                     0.5            0.5            0.5
+1.5                     1.5            1.5            1.5
+448                     448            448            448
+449                     448            448            448
+57344                   448          57344          57344
+57345                   448          57344          57344
+100000                  448            inf          57344
+-100000                -448           -inf         -57344
+inf                     448            inf          57344
+nan                     nan            nan            nan
+OCP_CONFORMANCE=PASS
+csv=runs/phase0-fp8-semantics-001/fp8-decode.csv

@@ -1,0 +1,23 @@
+RIGEL run: phase1-h1-ane-control-001 — ANE-rail sensitivity control — RESULT: INCONCLUSIVE for the ANE
+rail; REVEALED a powermetrics limitation (C-014) and a CoreML CPU-fallback.
+Date: 2026-06-10  Device: Apple M4 Max 40-core, macOS 27.0.
+
+Intent: drive an ANE workload (Gemma-E2B CoreML chunk, computeUnits=.cpuAndNeuralEngine, GPU excluded)
+and confirm the ANE power rail rises -> proving the flat ANE rail under matmul2d means "ANE unused".
+
+What actually happened (from the raw powermetrics + residency fields):
+- ANE Power = 0 mW, CPU Power = 0 mW under load (and at idle) — BUT the model WAS running (~7 preds/s).
+- CPU P-cluster HW active residency spiked: P0 4%->39%, P1 0.6%->84%, E-cluster 10%->52%. GPU residency
+  stayed 0%. => CoreML ran this chunk on the CPU, NOT the ANE (so the ANE was never exercised).
+- CPU Power reading 0 mW while the CPU is at 84% residency proves powermetrics is NOT metering CPU/ANE
+  power on this M4 Max / macOS 27 (C-014). Only GPU power + HW active-residency are reliable here.
+
+Net: two compounding issues — (1) the workload ran on CPU, not ANE; (2) powermetrics doesn't report ANE
+power on this machine anyway. So this method cannot validate the ANE rail or test ANE-exclusion.
+
+Effect on H-1 (C-013): the dispatch-target conclusion (matmul2d is GPU-executed, no matrix unit) STANDS
+on signals 1 (throughput<roofline), 2 (MPP≈simdgroup), and the GPU-saturation half of signal 3 (GPU
+residency 100% + 41.9 W). The "no ANE routing" sub-claim is now INDIRECT (signal 2), not power-confirmed.
+
+To get a DIRECT ANE measurement (future work): read ANE energy via IOReport (asitop/macmon channels) or
+the Instruments ANE track, with a model whose ops are confirmed ANE-eligible.

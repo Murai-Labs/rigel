@@ -1,0 +1,21 @@
+RIGEL run: phase3-fused-mlp-001 — RQ11: fused GEMM+bias+GELU (transformer MLP block) vs decomposed.
+Date: 2026-06-10  Device: Apple M4 Max, macOS 27.0, Xcode 27 -std=metal4.1. nt layout, 64x64 tile, 4 simdgroups.
+FUSED: one dispatch (coop GEMM -> +bias -> GELU in-register via the H-3 fragment map -> single store).
+DECOMPOSED: three dispatches (mm_tiled_half GEMM -> bias_add_tiles -> gelu_tiles), 2 extra device C round-trips.
+Both checksum bit-exact vs gelu(A·Bt + bias) (rel_err 0; GELU=identity for the large positive sums here).
+
+Fused speedup over decomposed (median ms):
+  D=512   ~+20% (cache-resident, HIGH variance: runs -26%/+20%/+21%/+20% — H-5 clock bimodality)
+  D=1024  +12.9%   <- CLEARS the pre-registered 1.10x (10%) ship margin
+  D=2048  +6.5%
+Comparison to 1-op fusion (RQ4b/C-016, GEMM+bias): +16.5%/+7.5%/+2.7%. => 2 fused ops win MORE than 1 at
+every size (each saved epilogue round-trip adds ~O(n^2) bandwidth). Figure rq11_fusion_win.png.
+
+RESULT (RQ11): hand-fusing the MLP epilogue (bias+activation) via a cooperative_tensor destination BEATS
+the decomposed path, clearing the ship margin in the small/mid (LLM-relevant) regime D<=1024 and growing
+with the number of fused ops. This is the realizable layout-aware win RQ9's analysis predicted.
+SCOPE/honesty: the decomposed baseline is the standard "GEMM then separate elementwise kernels" path (what
+most frameworks do); the win is over that. Win shrinks as O(n^3) GEMM dominates at large D. D=512 is
+cache-resident and clock-variance-prone (report 1024/2048 as the robust numbers).
+Ship status: clears the win bar at D<=1024, but FORMAL ship to rigel-kernels gates behind the paper submission.
+Reproduce: ./build/fused_mlp build/matmul2d_coop.metallib build/matmul2d_tiled.metallib <D> 100 20 <csv>

@@ -1,0 +1,12 @@
+RIGEL H-1 power-rail attribution — Wed Jun 10 08:43:10 CDT 2026
+DIM=2048  idle=5s  load=20s  interval=500ms
+
+rail             idle(mW)     load(mW)    delta(mW)
+GPU                     0        38876        38876
+ANE                     0            0            0
+
+Interpretation (H-1a signal 3):
+ - GPU rises under load, ANE stays at idle floor  => matmul is ALL-GPU, no ANE leakage (CONFIRMS).
+ - ANE also rises                                 => some work routed to ANE (REFUTES all-GPU).
+Caveat: a flat ANE rail is only meaningful if the ANE sensor is live — cross-check by running an
+ ANE workload (Orion / a CoreML model) and confirming ANE Power rises there (H-10 sensitivity control).

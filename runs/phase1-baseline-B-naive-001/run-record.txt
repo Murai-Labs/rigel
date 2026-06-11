@@ -1,0 +1,6 @@
+RIGEL run: phase1-baseline-B-naive-001 — cheap baseline B (naive threadgroup-tiled GEMM, no MPP)
+Date 2026-06-09; Apple M4 Max, macOS 27.0; half*half->float, nn, 32x32 tile, R=100 W=20, bit-exact.
+median GFLOP/s: 512=1545  1024=2644  2048=2711
+vs MPP fp16 (baseline D): 4485 / 12623 / 14799 -> MPP is 2.9x / 4.8x / 5.5x FASTER than naive.
+=> baseline B DEFEATED: the MPP/simdgroup speedup is the PRIMITIVE, not a better loop.
+Reproduce: ./build/baseline_gemm build/baselines.metallib mm_naive_tiled naive-tiled <D> 100 20 cells_<D>.csv

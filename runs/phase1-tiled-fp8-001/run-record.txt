@@ -1,0 +1,15 @@
+RIGEL run: phase1-tiled-fp8-001 — fp8 (e4m3) tiled matmul2d throughput (nt) for the H-4 verdict
+Date: 2026-06-09  Device: Apple M4 Max 40-core, macOS 27.0 (26A5353q), Xcode 27 -std=metal4.1 (410)
+Layout/method: nt contiguous-tile (B^T, C tile-contiguous); e4m3 operands over uchar* (C-007, D mult 128).
+GPU-packed to e4m3; reference decodes the exact fp8 bytes; GEMM-dispatch timed only (packing excluded).
+
+fp8 e4m3 median GFLOP/s (R=100, W=20, bit-exact checksum):
+  D=512 : 3907  (vs fp16 4485 -> 0.871x)
+  D=1024: 11700 (vs fp16 12623 -> 0.927x)
+  D=2048: 13925 (vs fp16 14799 -> 0.941x)
+
+H-4 VERDICT: EMULATED. fp8 peaks at 0.941x fp16, far below the 1.50x acceleration threshold.
+fp8 reads half the bytes yet is slower -> compute-bound + unpack overhead, no fp8 datapath on M4 (pre-M5).
+
+Reproduce: ./build/matmul2d_tiled_fp8 build/matmul2d_tiled_fp8.metallib <D> 100 20 runs/phase1-tiled-fp8-001/cells_<D>.csv
+Verdict:   analysis/.venv/bin/python -m rigel_analysis.h4_verdict runs/phase1-tiled-half-001 runs/phase1-tiled-fp8-001 runs/phase1-tiled-fp8-001/h4_fp8_vs_fp16.png

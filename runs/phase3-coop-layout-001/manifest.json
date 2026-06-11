@@ -1,0 +1,16 @@
+{
+  "code_sha": "e7aa87062da3a8f96e7e79a6c1787569abef96fe-dirty",
+  "config_hash": "f82ffea06ae0d6eee4d04b75db02692325094f44a688b8286e8c977678409d83",
+  "created_utc": "2026-06-10T17:55:37.924288+00:00",
+  "data_hash": "a6f3f842d82e76c33bc85fec7806e9b52cc2ffe35eb65187b391177e11f1304d",
+  "environment": {
+    "device": "Apple M4 Max",
+    "gpu_cores": 40,
+    "macos_build": "26A5353q",
+    "metal_toolchain": "Apple metal version 32023.883 (metalfe-32023.883)",
+    "msl_language_version": 410,
+    "xcode_version": "Xcode 26.5"
+  },
+  "run_id": "phase3-coop-layout-001",
+  "seed": 0
+}

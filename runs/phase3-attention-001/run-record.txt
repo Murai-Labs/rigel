@@ -1,0 +1,25 @@
+RIGEL run: phase3-attention-001 — RQ11 fused attention block (flash) vs decomposed. d=64, simdgroup_matrix GEMMs.
+Date: 2026-06-10  Apple M4 Max, macOS 27.0. Both checksum-correct vs float64 (first 128 rows).
+median ms (S=512/1024/2048): flash 1.279/2.575/5.094 ; decomposed 0.146/0.306/0.646 ; gemms-only 0.043/0.082/0.183.
+RESULT: naive scalar flash is ~9x SLOWER (abandons the matrix units). NOT a win. The decomposed path keeps
+the simdgroup_matrix GEMMs and pays a softmax+round-trip overhead (inflated here by a naive 1-thread/row
+softmax). The winning fused attention is a MATRIX-UNIT FlashAttention (retain simdgroup_matrix per block +
+online softmax) — scoped as future work. Contrast C-017 (MLP): epilogue fusion wins; GEMM-replacing fusion loses.
+Figure rq11_attention.png.
+Reproduce: ./build/attention build/attention.metallib <S> 50 10 <csv>
+
+--- UPDATE: matrix-unit FlashAttention (flash_attn_mma) ---
+Built a real tiled flash that keeps simdgroup_matrix for the block GEMMs + online softmax in threadgroup
+memory (no S×S). Checksum-correct. median ms (S=512..8192): flash_mma 0.66/1.30/2.58/10.2/30.4 ;
+decomposed 0.146/0.306/0.646/1.67/4.55. => MMA flash is 2× over scalar flash but 4.5–6.6× SLOWER than
+decomposed, DIVERGING with S (under-parallelized: S/32 TGs serial vs decomposed (S/32)² parallel).
+The win needs split-K/flash-decoding parallelism (deferred). See C-018 UPDATE.
+
+--- UPDATE 2: split-K (flash-decoding) ---
+Built flash_attn_splitk + flash_combine (G=min(S/32,32) key-splits per query block; un-normalized partials
++ combine pass). Checksum-correct. median ms (S=512..8192): split-K 0.49/0.78/1.82/5.90/22.2 ; vs MMA flash
+0.67/1.30/2.58/10.2/30.4 ; decomposed 0.146/0.306/0.646/1.67/4.55. Split-K is ~20-30% over MMA flash but
+still 3.6-5x SLOWER than decomposed. At S=8192 even the scalar flash (20.2) beats my MMA flash (30.4) ->
+the MMA/split-K kernels are overhead-bound (tiny tiles, barriers, threadgroup staging, serial softmax).
+Verdict: 3 correct flash variants, none beats decomposed on M4; production-grade flash optimization needed;
+flash's M4 value at these sizes is MEMORY (O(S) vs O(S^2)) not speed. See C-018 UPDATE-2.

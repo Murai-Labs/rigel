@@ -1,0 +1,5 @@
+device=Apple M4 Max
+cell=mpp-host-bound half*half->float 64x64x64 execution_simdgroups<1> (SINGLE-TILE, not peak)
+reps=50 warmups=5  checksum=PASS (max_rel_err=1.81e-07)
+median_gpu_ms=0.0284  median_gflops=18.477  IQR_gflops=0.135
+csv=runs/phase1-pipeline-smoke-001/cells.csv

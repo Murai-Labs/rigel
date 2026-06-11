@@ -1,0 +1,16 @@
+{
+  "code_sha": "b776b64a20bd0de91f781c04cb27c210999ba1d2-dirty",
+  "config_hash": "c5421b96bdcd0619b878c0a7d611e5bee5dfcdce3ae720fac1564fa93c14fbea",
+  "created_utc": "2026-06-10T18:49:33.699961+00:00",
+  "data_hash": "7cb300b4a863ee04c1437dfd588ac75b1c7b08a610d9a2ef823d1f9057c61308",
+  "environment": {
+    "device": "Apple M4 Max",
+    "gpu_cores": 40,
+    "macos_build": "26A5353q",
+    "metal_toolchain": "Apple metal version 32023.883 (metalfe-32023.883)",
+    "msl_language_version": 410,
+    "xcode_version": "Xcode 26.5"
+  },
+  "run_id": "phase3-coop-gemm-001",
+  "seed": 0
+}

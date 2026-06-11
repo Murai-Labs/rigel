@@ -1,0 +1,5 @@
+variant,dim,median_ms,median_gflops,max_rel_err,checksum
+coop,512,0.0309,8694.3,0,PASS
+inline,512,0.0310,8647.6,0,PASS
+fused_coop_bias,512,0.0333,8053.1,0,PASS
+decomposed_gemm+bias,512,0.0388,6927.4,0,PASS

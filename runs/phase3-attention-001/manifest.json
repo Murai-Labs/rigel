@@ -1,0 +1,16 @@
+{
+  "code_sha": "b7d266326084ca430667ff83ae1d8b9a3fbefc29-dirty",
+  "config_hash": "402929909c1246d3c8737bf8b8e16a27597cd9e82b11ceb3d4358bb952831d05",
+  "created_utc": "2026-06-10T21:02:50.287985+00:00",
+  "data_hash": "21a92dc6a8806186e4cff8b831f23ce793553aacc07f37b53b9f0047640aee25",
+  "environment": {
+    "device": "Apple M4 Max",
+    "gpu_cores": 40,
+    "macos_build": "26A5353q",
+    "metal_toolchain": "Apple metal version 32023.883 (metalfe-32023.883)",
+    "msl_language_version": 400,
+    "xcode_version": "Xcode 26.5"
+  },
+  "run_id": "phase3-attention-001",
+  "seed": 0
+}

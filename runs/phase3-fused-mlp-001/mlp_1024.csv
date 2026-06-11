@@ -1,0 +1,3 @@
+variant,dim,median_ms,max_rel_err,checksum
+fused_gemm_bias_gelu,1024,0.1752,0,PASS
+decomposed_gemm+bias+gelu,1024,0.1978,0,PASS

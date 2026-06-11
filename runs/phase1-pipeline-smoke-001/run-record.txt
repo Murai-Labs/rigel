@@ -1,0 +1,37 @@
+RIGEL run: phase1-pipeline-smoke-001
+Purpose: G2.005/G2.006 — validate the measurement PIPELINE end-to-end (timing loop -> CELL_CSV_COLUMNS
+  CSV -> Python checksum gate + timing summary + figure -> provenance manifest -> make reproduce).
+Class: pipeline validation. NOT a throughput result — execution_simdgroups<1> is a SINGLE TILE;
+  median_gflops here is single-tile, NOT device peak (must not be cited as throughput).
+Date: 2026-06-09
+
+== Provenance ==
+manifest: runs/phase1-pipeline-smoke-001/manifest.json (validated PASS by provenance.validate_run_dir)
+code_sha=ad575eaba30a539bbe9298ffe3380ed998d2aa91 (manifest pins the run-time SHA, -dirty)
+config_hash + data_hash + seed=0 + environment recorded in manifest.json
+
+== Reproduce (GPU) ==
+clang++ -std=c++17 -fobjc-arc -O2 -Iharness/include -framework Metal -framework Foundation harness/sweep/matmul2d_timed.mm -o build/matmul2d_timed
+./build/matmul2d_timed build/matmul2d_dispatch.metallib 50 5 runs/phase1-pipeline-smoke-001/cells.csv
+== Reproduce (no GPU; from committed CSV) ==
+make reproduce   # regenerates figures + re-runs the checksum gate from committed data
+
+== Result ==
+cell = mpp-host-bound half*half->float 64x64x64 execution_simdgroups<1> (single tile)
+reps=50 warmups=5  checksum=PASS (max_rel_err 1.81e-7)
+median_gpu_ms=0.0284  median_gflops=18.48  IQR_gflops=0.135 (tight run-to-run spread)
+Python checksum gate on the harness CSV: 50/50 PASS, 0 GARBAGE, 0 harness-vs-policy mismatches.
+
+== What this validates (the G2 exit pipeline) ==
+1. C++ timing loop (W warmups + R reps) with GPU command-buffer timing + progress to stderr.
+2. Per-cell CSV in the contract schema CELL_CSV_COLUMNS (run,gflops,gpu_ms,max_rel_err,checksum).
+3. rigel::checksum_mn (shared C++ gate) writes max_rel_err+checksum; Python checksum.gate_csv
+   re-derives the verdict from configs/dtype-tolerances.toml and cross-checks (0 mismatches).
+4. timing.summarize_csv -> median+IQR (R>=30 enforced); plot_timing -> timing_dist.png.
+5. provenance.build_manifest/validate_run_dir -> manifest.json with all 5 identifiers.
+6. make reproduce regenerates every figure from committed CSVs (no GPU).
+
+== NOT done here (flagged) ==
+- A representative TILED multi-threadgroup GEMM (real device throughput) — needs careful MPP
+  descriptor/slice K-reduction reverse-engineering; gates behind G4 (launch approval).
+- The H-4 fp8-vs-fp16 throughput verdict — needs that tiled harness + the G3 cheap-baseline ε.

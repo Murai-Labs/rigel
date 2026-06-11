@@ -1,0 +1,26 @@
+{
+  "record_type": "phase0-capability-device",
+  "run_id": "phase0-capability-001",
+  "task": "G1.002",
+  "date": "2026-06-09",
+  "chipset_model": "Apple M4 Max",
+  "cpu_brand": "Apple M4 Max",
+  "unified_memory_gb": 64,
+  "gpu_cores": 40,
+  "gpu_variant_resolved": "40-core (Q003 RESOLVED — this is the 40-core M4 Max, not the 32-core variant)",
+  "metal_support": "Metal 4",
+  "metal_language_version": 400,
+  "vendor_id": "0x106b",
+  "source": "system_profiler SPDisplaysDataType; sysctl machdep.cpu.brand_string; hw.memsize; __METAL_VERSION__ compile probe",
+  "host_side_enumeration": {
+    "source": "harness/probe/device_enum.mm (Objective-C++ + Metal); output device-enum.txt",
+    "name": "Apple M4 Max",
+    "registry_id": 4294968427,
+    "has_unified_memory": true,
+    "top_gpu_family": "Apple9",
+    "max_threads_per_threadgroup": 1024,
+    "max_threadgroup_memory_kb": 32.0,
+    "recommended_max_working_set_gb": 51.8
+  },
+  "notes": "Core count confirmed via system_profiler (Total Number of Cores: 40 under Chipset Model: Apple M4 Max). Pre-neural-accelerator generation; GPU Neural Accelerators arrive on A19/M5, not present here. Host-side MTLDevice enumeration added 2026-06-09 (G2.001 probe): Apple9 family, 32 KB threadgroup memory (H-5 occupancy-cliff input), 1024 max threads/threadgroup."
+}

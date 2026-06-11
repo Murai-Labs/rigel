@@ -1,0 +1,22 @@
+RIGEL sustained load: MPP matmul2d half 2048x2048x2048 (nt) for 20s — sample powermetrics now
+  t=  1.0s  reps=848  ~14.4 TFLOP/s
+  t=  2.0s  reps=1696  ~14.5 TFLOP/s
+  t=  3.0s  reps=2544  ~14.5 TFLOP/s
+  t=  4.0s  reps=3392  ~14.5 TFLOP/s
+  t=  5.0s  reps=4240  ~14.6 TFLOP/s
+  t=  6.0s  reps=5088  ~14.6 TFLOP/s
+  t=  7.0s  reps=5936  ~14.6 TFLOP/s
+  t=  8.0s  reps=6800  ~14.6 TFLOP/s
+  t=  9.0s  reps=7648  ~14.6 TFLOP/s
+  t= 10.0s  reps=8496  ~14.6 TFLOP/s
+  t= 11.0s  reps=9344  ~14.6 TFLOP/s
+  t= 12.0s  reps=10192  ~14.6 TFLOP/s
+  t= 13.0s  reps=11040  ~14.6 TFLOP/s
+  t= 14.0s  reps=11888  ~14.6 TFLOP/s
+  t= 15.0s  reps=12736  ~14.6 TFLOP/s
+  t= 16.0s  reps=13584  ~14.6 TFLOP/s
+  t= 17.0s  reps=14432  ~14.6 TFLOP/s
+  t= 18.0s  reps=15280  ~14.6 TFLOP/s
+  t= 19.0s  reps=16128  ~14.6 TFLOP/s
+  t= 20.0s  reps=16976  ~14.6 TFLOP/s
+RIGEL sustained load done: 16976 reps in 20.0s (~14.6 TFLOP/s avg)

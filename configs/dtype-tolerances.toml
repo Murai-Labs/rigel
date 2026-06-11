@@ -1,0 +1,29 @@
+# RIGEL per-dtype checksum tolerance policy (TASK G2.003) — the SINGLE source of truth for the
+# float64-reference checksum gate (centralized so tolerances aren't scattered across code).
+#
+# Semantics: each value is the MAX allowed relative error of a GPU cell vs the float64 reference
+# computed from the SAME quantized inputs. Because input quantization cancels (the reference decodes
+# the identical bytes the GPU consumed), the tolerance bounds ACCUMULATION error, not input precision.
+# Key resolution (sweep_config.DtypeTolerances.tolerance_for): output dtype, else operand dtype, else default.
+#
+# These are an INITIAL conservative policy. They are tightened empirically at G3 once each path's
+# measured run-to-run IQR and accumulator width are known (e.g. fp8 was found to accumulate >= float32
+# in phase0-fp8-matmul-001, so 1e-3 leaves wide headroom; G3 may lower it).
+# TOML (not YAML) is used so the analysis layer stays dependency-free (stdlib tomllib, Python >= 3.11).
+
+default = 1e-3
+
+# Wide-accumulator / high-precision paths.
+float  = 1e-5   # float*float->float: pure float accumulation; only rounding noise.
+half   = 1e-4   # half operands, float accumulate (checksum vs float64-from-half isolates accumulation).
+bfloat = 1e-3   # bf16: 7 mantissa bits -> coarser, but float accumulate.
+
+# Metal 4.1 low-precision floats (operands; accumulation measured >= float32, C-008).
+e4m3 = 1e-3
+e5m2 = 1e-3
+fp4_e2m1 = 1e-2  # MXFP4 block-scaled; coarsest grid -> most headroom until G3 measures it.
+
+# Integer formats (exact products; tolerance only covers float-output rounding if any).
+int8   = 1e-5
+int4b  = 1e-5
+uint4b = 1e-5

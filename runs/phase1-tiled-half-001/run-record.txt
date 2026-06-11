@@ -1,0 +1,17 @@
+RIGEL run: phase1-tiled-half-001 — real tiled matmul2d throughput (half, nt layout)
+Provenance: manifest.json (validated PASS). code_sha=f4c1d4fed775c70b446544d52aae4995e8ac2026, seed=0, msl 410, macOS 27.0.
+
+Result (median GFLOP/s over R=100, W=20 warmups, checksum bit-exact for every tile):
+  D=512 : 4486 GFLOP/s (4.5 TFLOP/s), IQR 65   [cache-resident]
+  D=1024: 12623 GFLOP/s (12.6 TFLOP/s), IQR 2095 [BIMODAL run-to-run — clock-state/thermal; flagged]
+  D=2048: 14799 GFLOP/s (14.8 TFLOP/s), IQR 25  [steady-state, tight]
+vs ~32 TFLOP/s rough theoretical fp16 peak (estimate) -> ~46% at 2048 with naive 64x64 tiling.
+
+Method: nt layout (B pre-transposed N×K), contiguous-tile tensor_inline (C-010 sidestep, no MTL4);
+  64x64 tile, 4 SIMD-groups, grid (D/64)x(D/64). Reproduce:
+  ./build/matmul2d_tiled build/matmul2d_tiled.metallib <D> 100 20 runs/phase1-tiled-half-001/cells_<D>.csv
+  analysis/.venv/bin/python -m rigel_analysis.plot_throughput runs/phase1-tiled-half-001
+
+Claim boundary: real throughput, but NOT yet a 'faster' claim — that needs the G3 baselines
+(scalar-ALU roofline, naive-tiled, simdgroup_matrix, stock fp16) + the locked epsilon (G3.001).
+Open: D=1024 bimodal variance (investigate clock states); nn/tn layouts still need MTL4 (deferred).

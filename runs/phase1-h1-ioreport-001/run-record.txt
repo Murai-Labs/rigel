@@ -1,0 +1,31 @@
+RIGEL run: phase1-h1-ioreport-001 — direct IOReport energy attribution for H-1 (GPU vs ANE).
+Date: 2026-06-10  Device: Apple M4 Max 40-core, macOS 27.0. Tool: build/ioreport_power (root-FREE).
+
+Method: read the private IOReport "Energy Model" group (/usr/lib/libIOReport.dylib, dlopen'd) which on
+this M4 Max INCLUDES a per-IP-block "GPU Energy" (nJ) and "ANE" (mJ) channel — unlike the powermetrics
+text. Sample accumulated energy per 1s delta -> power (W). Works WITHOUT sudo.
+
+Result (median W; summary.csv):
+  condition                GPU      ANE
+  idle                     0.27 W   0 W
+  MPP matmul2d             47.6 W   0 W   <- GPU rail responds strongly + directly
+  CoreML LLM (cpuAndNE)    0.39 W   0 W   <- ran on CPU (last seen via residency); ANE not used
+  CoreML vision            0.25 W   0 W   <- ANECompile() FAILED on this beta; did not reach ANE
+
+Findings:
+1. DIRECT GPU CONFIRMATION (root-free): MPP matmul2d drives the GPU energy rail 0.27 -> 47.6 W. This
+   independently corroborates the powermetrics GPU number (~42 W) and the GPU-saturation (residency
+   100%) — strengthening H-1 signal 3's GPU half with a second, root-free instrument.
+2. ANE channel present but UNVALIDATED on this OS: the IOReport "ANE" energy channel reads 0 in every
+   condition — but NO workload actually reached the ANE: the Gemma LLM chunk runs on CPU under
+   .cpuAndNeuralEngine, and the vision tower throws "MILCompilerForANE ... ANECCompile() FAILED" on
+   macOS 27.0 beta. So I could not positively demonstrate the ANE channel rising. (Also the CPU
+   EACC/PACC energy channels read 0 even when the CPU is busy — C-014.)
+3. NET: on this M4 Max / macOS 27.0 beta, only the GPU power/energy rail is reliably reported (by BOTH
+   powermetrics and IOReport). Direct ANE attribution is blocked at the OS/ANE-stack level, not just by
+   powermetrics. The IOReport reader is ready to capture ANE attribution the moment a working ANE
+   workload is available (stable macOS 27 / an ANE-validated model).
+
+Effect on H-1 (C-013): signal 3's GPU half is now DIRECT + root-free (47.6 W). ANE-exclusion remains
+INDIRECT (signal 2, MPP≈simdgroup). Core H-1a (GPU-executed, no matrix unit) unchanged.
+Reproduce: ./build/ioreport_power <dur_s> [iv_ms]  (run alongside build/sustained_gemm / build/ane_load).

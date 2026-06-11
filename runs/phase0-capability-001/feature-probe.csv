@@ -1,0 +1,18 @@
+feature,category,probe_method,std,metal_version,compiles,runs,matches_spec_v41,class,notes
+trivial_kernel,baseline,xcrun metal -c,metal4.0,400,yes,pending-harness,yes,DOCUMENTED,sanity compile
+mpp_matmul2d_half_half_float,mpp_tensor_ops,compile + Obj-C++ dispatch host,metal4.0,400,yes,yes-checksum-PASS,yes,DOCUMENTED,dispatched on M4 Max via tensor_inline operands; max_abs_err 7.2e-7 vs float64 (dispatch-smoke.txt)
+tensor_handle_device,tensor_types,header read + compile,metal4.0,400,yes,pending-harness,partial,HIDDEN,"device tensor has NO public pointer ctor — host-bound only; PDF implies in-shader views"
+cooperative_tensor,tensor_types,header presence (metal_cooperative_tensor),metal4.0,400,header-present,pending-harness,yes,IMPLIED,core MSL header present; MPP integration probe deferred to harness
+simdgroup_matrix,legacy_path,header presence,metal4.0,400,header-present,pending-harness,yes,DOCUMENTED,legacy 8x8 path present (baseline C)
+relaxed_precision,matmul2d_descriptor,header read (MPPTensorOpsMatMul2d.h:359),metal4.0,400,field-present,pending-harness,yes,DOCUMENTED,descriptor field present — H-8 testable
+packed_numeric_type,low_precision,header read (metal_packed_numeric),metal4.0,400,yes,pending-harness,partial,HIDDEN,"present but only int4b/uint4b formats; fp8/fp4 formats absent"
+int4b_format,low_precision_int,xcrun metal -c,metal4.0,400,yes,pending-harness,yes,DOCUMENTED,__HAVE_INT4B_FORMAT_TYPE__ defined
+uint4b_format,low_precision_int,xcrun metal -c,metal4.0,400,yes,pending-harness,yes,DOCUMENTED,usable
+bfloat,dtype,__HAVE_BFLOAT__ macro,metal4.0,400,yes,pending-harness,yes,DOCUMENTED,OS 26.1 row available
+int2b_format,low_precision_int,xcrun metal -c,metal4.0,400,no,n/a,CONTRADICTED,CONTRADICTED,"spec Table 7.3 lists int2b (Metal 4.1); absent in this 4.0 toolchain"
+metal_fp8_e4m3_format,low_precision_float,xcrun metal -c,metal4.0,400,no,n/a,CONTRADICTED,CONTRADICTED,"unknown type name — 4.1 format absent on this toolchain"
+metal_fp8_e5m2_format,low_precision_float,xcrun metal -c,metal4.0,400,no,n/a,CONTRADICTED,CONTRADICTED,"unknown type name — 4.1 format absent"
+metal_fp4_e2m1_format,low_precision_float,xcrun metal -c,metal4.0,400,no,n/a,CONTRADICTED,CONTRADICTED,"unknown type name — 4.1 format absent (MXFP4 data type)"
+metal_fp8_ue8m0_format,low_precision_scale,xcrun metal -c,metal4.0,400,no,n/a,CONTRADICTED,CONTRADICTED,"unknown type name — 4.1 scale format absent (blocks MXFP4)"
+tensor_blockwise_mxfp4,block_scaled,header grep,metal4.0,400,no,n/a,CONTRADICTED,CONTRADICTED,"tensor_blockwise absent — MXFP4 block-scaling not in 4.0 toolchain"
+std_metal4.1,language_std,xcrun metal -std,n/a,n/a,no,n/a,CONTRADICTED,CONTRADICTED,"-std=metal4.1 rejected; toolchain max is metal4.0 (note: metal3.0..4.0 only)"

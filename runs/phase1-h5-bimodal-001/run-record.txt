@@ -1,0 +1,20 @@
+RIGEL run: phase1-h5-bimodal-001 — H-5 microarchitectural clock-bimodality + per-cell bootstrapped CIs.
+Date: 2026-06-10  Apple M4 Max, macOS 27.0, Xcode 27 -std=metal4.1. Tiled fp16 GEMM (nt, 64x64, 4 simdgroups).
+R=300 per-rep throughput samples at D=512/1024/2048 (checksum PASS each). Per-rep gflops saved (one row/rep).
+
+PER-REP DISTRIBUTION:
+  D=512  : BIMODAL — 145 reps ~4.65 TFLOP/s, 155 reps ~6.5 TFLOP/s; range 3.9–7.4; std 17% of median.
+  D=1024 : stable ~12.66 TFLOP/s with a rare low-clock tail (8/300 reps at ~6.4 TFLOP/s, the low P-state).
+  D=2048 : stable ~14.80 TFLOP/s (std 0.9%) — the GPU holds max clock.
+
+BOOTSTRAPPED 95% CI on the median (n_boot=10000, seed=1234):
+  D=512  : median 5.87 TFLOP/s, CI [5.21, 5.96]  (WIDE — the bimodality)
+  D=1024 : median 12.65,        CI [12.65, 12.66] (tight)
+  D=2048 : median 14.80,        CI [14.79, 14.80] (tight)
+
+FINDING (H-5): cache-resident GEMMs (D<=1024) exhibit GPU clock-state bimodality — a short kernel lands in
+either a low or high P-state because it finishes around the clock ramp; strongest at D=512 (two near-equal
+clusters), a rare low tail at D=1024, gone at D=2048 (the kernel runs long enough to hold max clock). The CI
+WIDTH is itself the H-5 signal. Consequence: M4 throughput must be reported with per-rep distributions +
+bootstrapped CIs, not point medians (validates the contract's reporting rule). Figure h5_clock_bimodality.png.
+Reproduce: ./build/matmul2d_tiled build/matmul2d_tiled.metallib <D> 300 20 tiled_<D>.csv

@@ -1,0 +1,102 @@
+%% RIGEL references — every entry web-verified (title, authors, year, venue). Verification date: 2026-06-10.
+
+%% ---- FlashAttention line ----
+@inproceedings{flashattention,
+  title={{FlashAttention}: Fast and Memory-Efficient Exact Attention with {IO}-Awareness},
+  author={Dao, Tri and Fu, Daniel Y. and Ermon, Stefano and Rudra, Atri and R{\'e}, Christopher},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2022},
+  note={arXiv:2205.14135}
+}
+@article{flashattention2,
+  title={{FlashAttention-2}: Faster Attention with Better Parallelism and Work Partitioning},
+  author={Dao, Tri},
+  journal={arXiv preprint arXiv:2307.08691},
+  year={2023}
+}
+@inproceedings{flashattention3,
+  title={{FlashAttention-3}: Fast and Accurate Attention with Asynchrony and Low-Precision},
+  author={Shah, Jay and Bikshandi, Ganesh and Zhang, Ying and Thakkar, Vijay and Ramani, Pradeep
+          and Dao, Tri},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2024},
+  note={arXiv:2407.08608}
+}
+
+%% ---- Low-precision formats ----
+@article{ocpfp8,
+  title={{FP8} Formats for Deep Learning},
+  author={Micikevicius, Paulius and Stosic, Dusan and Burgess, Neil and Cornea, Marius and Dubey,
+          Pradeep and Grisenthwaite, Richard and Ha, Sangwon and Heinecke, Alexander and Judd, Patrick
+          and Kamalu, John and Mellempudi, Naveen and Oberman, Stuart and Shoeybi, Mohammad and Siu,
+          Michael and Wu, Hao},
+  journal={arXiv preprint arXiv:2209.05433},
+  year={2022}
+}
+@techreport{ocpmx,
+  title={{OCP} Microscaling Formats ({MX}) Specification, Version 1.0},
+  author={{Open Compute Project}},
+  institution={Open Compute Project Foundation},
+  year={2023}
+}
+
+%% ---- GPU microarchitecture reverse-engineering (methodological lineage) ----
+@article{jiavolta,
+  title={Dissecting the {NVIDIA} {Volta} {GPU} Architecture via Microbenchmarking},
+  author={Jia, Zhe and Maggioni, Marco and Staiger, Benjamin and Scarpazza, Daniele P.},
+  journal={arXiv preprint arXiv:1804.06826},
+  year={2018}
+}
+@article{jiaturing,
+  title={Dissecting the {NVidia} {Turing} {T4} {GPU} via Microbenchmarking},
+  author={Jia, Zhe and Maggioni, Marco and Smith, Jeffrey and Scarpazza, Daniele Paolo},
+  journal={arXiv preprint arXiv:1903.07486},
+  year={2019}
+}
+
+%% ---- Tensor-core characterization (closest prior art) ----
+@article{suntensorcores,
+  title={Dissecting Tensor Cores via Microbenchmarks: Latency, Throughput and Numeric Behaviors},
+  author={Sun, Wei and Li, Ang and Geng, Tong and Stuijk, Sander and Corporaal, Henk},
+  journal={IEEE Transactions on Parallel and Distributed Systems},
+  volume={34}, number={1}, pages={246--261}, year={2023},
+  doi={10.1109/TPDS.2022.3217824}, note={arXiv:2206.02874}
+}
+@inproceedings{markidis,
+  title={{NVIDIA} Tensor Core Programmability, Performance \& Precision},
+  author={Markidis, Stefano and Chien, Steven Wei Der and Laure, Erwin and Peng, Ivy Bo and Vetter,
+          Jeffrey S.},
+  booktitle={IEEE International Parallel and Distributed Processing Symposium Workshops (IPDPSW)},
+  year={2018}, note={arXiv:1803.04014}
+}
+
+%% ---- Apple Silicon characterization ----
+@article{fengapple,
+  title={Profiling {Apple} {Silicon} Performance for {ML} Training},
+  author={Feng, Dahua and Xu, Zhiming and Wang, Rongxiang and Lin, Felix Xiaozhu},
+  journal={arXiv preprint arXiv:2501.14925},
+  year={2025}
+}
+@article{hubnerapple,
+  title={Apple vs.\ Oranges: Evaluating the {Apple} {Silicon} {M}-Series {SoCs} for {HPC} Performance
+         and Efficiency},
+  author={H{\"u}bner, Paul and Hu, Andong and Peng, Ivy and Markidis, Stefano},
+  journal={arXiv preprint arXiv:2502.05317},
+  year={2025}
+}
+
+%% ---- Kernel generation / tiling ----
+@inproceedings{triton,
+  title={{Triton}: An Intermediate Language and Compiler for Tiled Neural Network Computations},
+  author={Tillet, Philippe and Kung, H. T. and Cox, David},
+  booktitle={Proc.\ 3rd ACM SIGPLAN Int.\ Workshop on Machine Learning and Programming Languages (MAPL)},
+  year={2019}, doi={10.1145/3315508.3329973}
+}
+
+%% ---- Primary source ----
+@misc{metalspec,
+  title={Metal Shading Language Specification, Version 4.1},
+  author={{Apple Inc.}},
+  year={2026},
+  note={Apple Developer Documentation; archived copy dated 2026-06-04}
+}

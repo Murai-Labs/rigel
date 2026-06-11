@@ -1,0 +1,46 @@
+RIGEL run: phase0-fp8-semantics-001
+Purpose: characterize the M4 Max fp8 representable set + saturation semantics (RQ2, H-7).
+Track: A (fp8/fp4 RQ2 wave), unblocked by the macOS 27 runtime gate.
+Class: capability/semantics (correctness), NOT throughput. No timing claim here.
+Date: 2026-06-09
+
+== Provenance ==
+code_sha=5e84238a34c3ec80a1667777ce57faf9436a9504
+device=Apple M4 Max, 40 GPU cores, 64 GB
+os_ProductName:		macOS
+os_ProductVersion:		27.0
+os_BuildVersion:		26A5353q
+compile_xcode=Xcode 27.0 Build version 27A5194q 
+metal_compiler=Apple metal version 32023.917 (metalfe-32023.917)
+metallib_std=metal4.1 (__METAL_VERSION__ 410)
+kernel_src_sha256=065fc6e1a81d04411f9fd265c530a2e2f1a4f45cb5f639965ea6e4e99c7d9db9
+host_src_sha256=f3c56b88e8731ea2648b795114874f49ab5b8c34a67e8a74e28148376af71bb0
+plot_src_sha256=3c349474c5beb587ab48bdb8630782df55e95f57c6c1b91977724505ad80c058
+
+== Reproduce ==
+DEVELOPER_DIR=/Users/murai-labs/Downloads/Xcode-beta.app/Contents/Developer xcrun metal -std=metal4.1 -c kernels/probes/fp8_semantics.metal -o build/fp8_semantics.air
+DEVELOPER_DIR=/Users/murai-labs/Downloads/Xcode-beta.app/Contents/Developer xcrun metallib build/fp8_semantics.air -o build/fp8_semantics.metallib
+clang++ -std=c++17 -fobjc-arc -O2 -framework Metal -framework Foundation harness/probe/fp8_semantics.mm -o build/fp8_semantics
+./build/fp8_semantics build/fp8_semantics.metallib runs/phase0-fp8-semantics-001/fp8-decode.csv
+analysis/.venv/bin/python -m rigel_analysis.plot_fp8 runs/phase0-fp8-semantics-001
+
+== Key findings ==
+1. OCP CONFORMANCE (RQ2): M4 fp8 decode matches the OCP fp8 spec EXACTLY for all 256 byte
+   patterns in BOTH formats (0/256 divergences). e4m3 max finite = 448; e5m2 max finite = 57344.
+   -> The representable set is DOCUMENTED/derivable; conformance is the control that lets us
+      state H-2/H-4 results against a known-correct numeric grid. No HIDDEN divergence found here.
+2. fp8 value counts: e4m3 = 126 positive finite values (denser, narrow range);
+   e5m2 = 123 positive finite values (sparser, wide range, subnormals to ~1.526e-5).
+3. H-7 SATURATION (measured on M4, see fp8-saturation.csv / fp8_saturation_h7.png):
+   - e4m3: ONLY saturation_mode::saturate is valid; overflow (incl. +Inf input) -> +/-448. No Inf.
+   - e5m2 [none] (the format default): overflow -> +/-Inf; +Inf input preserved. (H-7 confirmed.)
+   - e5m2 [saturate]: overflow -> +/-57344 (clamp on request).
+   - NaN input -> NaN in all three configs (NaN propagates).
+   API-level basis (header metal_packed_numeric): e5m2 is the SOLE float format whose valid
+   saturation set includes 'none'; its default saturation_mode is 'none' (all others 'saturate').
+   Header IMPLIES it; this run MEASURES the runtime overflow values on M4 Max.
+
+== Figures ==
+fp8_representable_set.png  positive representable grid (log), e4m3 vs e5m2 + max markers
+fp8_decode_curve.png       decoded value vs byte pattern (symlog); | marks = NaN/Inf encodings
+fp8_saturation_h7.png      H-7 input->output for the 3 (format,saturation) configs

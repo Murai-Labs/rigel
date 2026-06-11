@@ -1,0 +1,13 @@
+RIGEL ANE-rail sensitivity control — Wed Jun 10 09:54:39 CDT 2026
+model=/Users/murai-labs/Github/Crossfire/models/gemma-4-E2B-coreml/model.mlmodelc  idle=5s load=20s interval=500ms
+
+rail             idle(mW) load_avg(mW) load_max(mW)
+ANE                     0            0            0
+GPU                     0            4            -
+
+Verdict:
+ - ANE rises under the ANE workload  => the ANE rail is LIVE. Combined with the flat ANE rail
+   under MPP matmul2d (phase1-h1-power-001), this CONFIRMS matmul2d does not use the ANE (H-1a).
+ - ANE stays 0 under an ANE workload => inconclusive (model may have run on CPU fallback; retry
+   with a known-ANE model, or check Instruments ANE track).
+ (GPU should stay near idle here: computeUnits excludes the GPU.)

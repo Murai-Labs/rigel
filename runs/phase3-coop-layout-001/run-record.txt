@@ -1,0 +1,34 @@
+RIGEL run: phase3-coop-layout-001 — cooperative_tensor fragment layout (RQ4 / H-3) on M4 Max.
+Date: 2026-06-10  Device: Apple M4 Max, macOS 27.0, Xcode 27 -std=metal4.1.
+Method: instantiate a matmul2d destination cooperative_tensor and, per thread, dump get_capacity() +
+is_valid_element() + get_multidimensional_index() — a pure layout query (no GEMM). Reconstruct the
+(thread,slot)->(row,col) partition. Kernel kernels/probes/coop_layout.metal; host harness/probe/coop_layout.mm.
+
+RESULTS (single simdgroup = 32 lanes; EXACT TILING, full coverage, 0 overlap, uniform capacity):
+  16x16 -> capacity 8/lane    (256/256 covered)
+  32x32 -> capacity 32/lane   (1024/1024 covered)
+  -> capacity = 2 * (M/8) * (N/8): each lane owns its base-fragment cell replicated in every 8x8 tile.
+
+THE FRAGMENT (the opaque layout Apple declares "device-specific", §2.22.3.1 — RECOVERED):
+- Base fragment is 8x8, tiled across the MxN output; a lane owns the SAME position in every 8x8 tile.
+- Within an 8x8 base, 4 quadrants map to lane ranges:
+    TL rows0-3 cols0-3 = lanes 0-7 ; TR rows0-3 cols4-7 = lanes 16-23 ;
+    BL rows4-7 cols0-3 = lanes 8-15; BR rows4-7 cols4-7 = lanes 24-31.
+- Within a 4x4 quadrant (base lane B): rows split into 2 row-pairs (r0-1, r2-3); a lane owns one
+    2-row x 1-col cell: lane = B + 2*col_in_quad + row_pair  (col_in_quad in 0..3, row_pair in 0..1).
+  i.e. each lane owns 2 vertically-adjacent rows in a single column of its quadrant, replicated per 8x8 tile.
+Figure: coop_layout_32x32.png (owner-lane heatmap; the 8x8 swizzle is visually clear).
+
+MULTI-SIMDGROUP (64x32, execution_simdgroups<4>): capacity 16/lane; get_multidimensional_index appears
+SIMDGROUP-LOCAL (each of the 4 simdgroups owns a 32x16 sub-tile: 32x16/32 lanes = 16). Placing each
+simdgroup's local fragment into the global tile needs the simdgroup id (kernel records only the 8x8 base
+per-lane today) — a refinement for a follow-up; the single-simdgroup fragment above is the definitive base.
+Reproduce: ./build/coop_layout build/coop_layout.metallib coop_32x32_sg1 32 32 32 <csv>
+
+--- ADDENDUM (RQ9 lever): INPUT fragment layouts ---
+Dumped get_left_input_cooperative_tensor / get_right_input_cooperative_tensor (descriptor K-tile=8, the
+input fragment is null with dynamic_extent K). Single-simdgroup, capacity 8/lane each:
+  LEFT  (A tile, k×m = 8×32): owner-lane follows the SAME 8×8 swizzle as the output, replicated across m.
+  RIGHT (B tile, n×k = 32×8): SAME 8×8 swizzle, replicated across n.
+=> the matmul2d fragment partition is UNIFIED: inputs (A, B) and the output share one 8×8 lane swizzle.
+Figures: coop_input_left.png, coop_input_right.png. This is the RQ9 lever (the input partition map).

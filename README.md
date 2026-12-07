@@ -1,5 +1,7 @@
 # RIGEL
 
+[![arXiv](https://img.shields.io/badge/arXiv-2606.12765-b31b1b.svg)](https://arxiv.org/abs/2606.12765)
+
 **Characterizing and optimizing the Metal 4.1 tensor compute path on Apple Silicon GPUs.**
 
 Apple's Metal 4.1 exposes a tensor compute path — the Metal Performance Primitives `matmul2d` operation
@@ -47,6 +49,19 @@ make reproduce
 
 # Build + benchmark the fused kernel (needs Xcode 27):
 cd rigel-kernels && make bench DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer
+```
+
+## Citation
+
+```bibtex
+@misc{kumaresan2026rigel,
+  title         = {Rigel: Reverse-Engineering the Metal 4.1 Tensor Compute Path on the Apple M4 Max GPU},
+  author        = {Kumaresan, Ramchand},
+  year          = {2026},
+  eprint        = {2606.12765},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2606.12765}
+}
 ```
 
 ## License
